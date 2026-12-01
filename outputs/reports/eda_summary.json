@@ -1,0 +1,83 @@
+{
+    "records": 7043,
+    "columns": 21,
+    "churn_counts": {
+        "No": 5174,
+        "Yes": 1869
+    },
+    "univariate_chart_count": 11,
+    "bivariate_chart_count": 10,
+    "top_10_features_by_mutual_information": [
+        {
+            "Feature": "Contract_Month-to-month",
+            "MutualInformation": 0.08467012599229262
+        },
+        {
+            "Feature": "tenure",
+            "MutualInformation": 0.07670982847301056
+        },
+        {
+            "Feature": "Contract_Two year",
+            "MutualInformation": 0.06745446422104306
+        },
+        {
+            "Feature": "TechSupport_No",
+            "MutualInformation": 0.06322746247582223
+        },
+        {
+            "Feature": "OnlineSecurity_No",
+            "MutualInformation": 0.058233563518898857
+        },
+        {
+            "Feature": "PaymentMethod_Electronic check",
+            "MutualInformation": 0.049419798080645894
+        },
+        {
+            "Feature": "OnlineBackup_No internet service",
+            "MutualInformation": 0.047168607880881064
+        },
+        {
+            "Feature": "InternetService_Fiber optic",
+            "MutualInformation": 0.04573598968337622
+        },
+        {
+            "Feature": "OnlineBackup_No",
+            "MutualInformation": 0.04556198851151039
+        },
+        {
+            "Feature": "MonthlyCharges",
+            "MutualInformation": 0.045172994890135376
+        }
+    ],
+    "outputs": {
+        "univariate_charts": [
+            "C:\\Users\\Greeshma Kommineni\\Downloads\\API\\cloud-native-customer-churn-analysis-group27\\outputs\\visualizations\\univariate_gender.png",
+            "C:\\Users\\Greeshma Kommineni\\Downloads\\API\\cloud-native-customer-churn-analysis-group27\\outputs\\visualizations\\univariate_seniorcitizen.png",
+            "C:\\Users\\Greeshma Kommineni\\Downloads\\API\\cloud-native-customer-churn-analysis-group27\\outputs\\visualizations\\univariate_partner.png",
+            "C:\\Users\\Greeshma Kommineni\\Downloads\\API\\cloud-native-customer-churn-analysis-group27\\outputs\\visualizations\\univariate_dependents.png",
+            "C:\\Users\\Greeshma Kommineni\\Downloads\\API\\cloud-native-customer-churn-analysis-group27\\outputs\\visualizations\\univariate_contract.png",
+            "C:\\Users\\Greeshma Kommineni\\Downloads\\API\\cloud-native-customer-churn-analysis-group27\\outputs\\visualizations\\univariate_paymentmethod.png",
+            "C:\\Users\\Greeshma Kommineni\\Downloads\\API\\cloud-native-customer-churn-analysis-group27\\outputs\\visualizations\\univariate_internetservice.png",
+            "C:\\Users\\Greeshma Kommineni\\Downloads\\API\\cloud-native-customer-churn-analysis-group27\\outputs\\visualizations\\univariate_churn.png",
+            "C:\\Users\\Greeshma Kommineni\\Downloads\\API\\cloud-native-customer-churn-analysis-group27\\outputs\\visualizations\\univariate_tenure.png",
+            "C:\\Users\\Greeshma Kommineni\\Downloads\\API\\cloud-native-customer-churn-analysis-group27\\outputs\\visualizations\\univariate_monthlycharges.png",
+            "C:\\Users\\Greeshma Kommineni\\Downloads\\API\\cloud-native-customer-churn-analysis-group27\\outputs\\visualizations\\univariate_totalcharges.png"
+        ],
+        "bivariate_charts": [
+            "C:\\Users\\Greeshma Kommineni\\Downloads\\API\\cloud-native-customer-churn-analysis-group27\\outputs\\visualizations\\bivariate_contract_vs_churn.png",
+            "C:\\Users\\Greeshma Kommineni\\Downloads\\API\\cloud-native-customer-churn-analysis-group27\\outputs\\visualizations\\bivariate_paymentmethod_vs_churn.png",
+            "C:\\Users\\Greeshma Kommineni\\Downloads\\API\\cloud-native-customer-churn-analysis-group27\\outputs\\visualizations\\bivariate_internetservice_vs_churn.png",
+            "C:\\Users\\Greeshma Kommineni\\Downloads\\API\\cloud-native-customer-churn-analysis-group27\\outputs\\visualizations\\bivariate_gender_vs_churn.png",
+            "C:\\Users\\Greeshma Kommineni\\Downloads\\API\\cloud-native-customer-churn-analysis-group27\\outputs\\visualizations\\bivariate_seniorcitizen_vs_churn.png",
+            "C:\\Users\\Greeshma Kommineni\\Downloads\\API\\cloud-native-customer-churn-analysis-group27\\outputs\\visualizations\\bivariate_partner_vs_churn.png",
+            "C:\\Users\\Greeshma Kommineni\\Downloads\\API\\cloud-native-customer-churn-analysis-group27\\outputs\\visualizations\\bivariate_dependents_vs_churn.png",
+            "C:\\Users\\Greeshma Kommineni\\Downloads\\API\\cloud-native-customer-churn-analysis-group27\\outputs\\visualizations\\bivariate_tenure_by_churn.png",
+            "C:\\Users\\Greeshma Kommineni\\Downloads\\API\\cloud-native-customer-churn-analysis-group27\\outputs\\visualizations\\bivariate_monthlycharges_by_churn.png",
+            "C:\\Users\\Greeshma Kommineni\\Downloads\\API\\cloud-native-customer-churn-analysis-group27\\outputs\\visualizations\\bivariate_totalcharges_by_churn.png"
+        ],
+        "encoded_dataset": "data/processed/eda_encoded_data.csv",
+        "binned_dataset": "data/processed/eda_binned_data.csv",
+        "correlation_report": "outputs/reports/correlation_report.json",
+        "feature_importance_report": "outputs/reports/feature_importance.json"
+    }
+}

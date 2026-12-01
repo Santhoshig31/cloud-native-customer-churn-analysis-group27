@@ -1,0 +1,182 @@
+[
+    {
+        "Feature": "Contract_Month-to-month",
+        "MutualInformation": 0.08467012599229262
+    },
+    {
+        "Feature": "tenure",
+        "MutualInformation": 0.07670982847301056
+    },
+    {
+        "Feature": "Contract_Two year",
+        "MutualInformation": 0.06745446422104306
+    },
+    {
+        "Feature": "TechSupport_No",
+        "MutualInformation": 0.06322746247582223
+    },
+    {
+        "Feature": "OnlineSecurity_No",
+        "MutualInformation": 0.058233563518898857
+    },
+    {
+        "Feature": "PaymentMethod_Electronic check",
+        "MutualInformation": 0.049419798080645894
+    },
+    {
+        "Feature": "OnlineBackup_No internet service",
+        "MutualInformation": 0.047168607880881064
+    },
+    {
+        "Feature": "InternetService_Fiber optic",
+        "MutualInformation": 0.04573598968337622
+    },
+    {
+        "Feature": "OnlineBackup_No",
+        "MutualInformation": 0.04556198851151039
+    },
+    {
+        "Feature": "MonthlyCharges",
+        "MutualInformation": 0.045172994890135376
+    },
+    {
+        "Feature": "TotalCharges",
+        "MutualInformation": 0.04319354477046855
+    },
+    {
+        "Feature": "StreamingMovies_No internet service",
+        "MutualInformation": 0.03781656839634184
+    },
+    {
+        "Feature": "StreamingTV_No internet service",
+        "MutualInformation": 0.033255256709865844
+    },
+    {
+        "Feature": "DeviceProtection_No internet service",
+        "MutualInformation": 0.030439177552420205
+    },
+    {
+        "Feature": "TechSupport_Yes",
+        "MutualInformation": 0.02906358113627361
+    },
+    {
+        "Feature": "OnlineSecurity_No internet service",
+        "MutualInformation": 0.028313969757375546
+    },
+    {
+        "Feature": "DeviceProtection_No",
+        "MutualInformation": 0.028127564865811916
+    },
+    {
+        "Feature": "TechSupport_No internet service",
+        "MutualInformation": 0.02761180226389337
+    },
+    {
+        "Feature": "InternetService_No",
+        "MutualInformation": 0.027405888349989027
+    },
+    {
+        "Feature": "PaperlessBilling_No",
+        "MutualInformation": 0.025978965688830735
+    },
+    {
+        "Feature": "Partner_No",
+        "MutualInformation": 0.01963788185193116
+    },
+    {
+        "Feature": "DeviceProtection_Yes",
+        "MutualInformation": 0.018394504779509102
+    },
+    {
+        "Feature": "Contract_One year",
+        "MutualInformation": 0.01781180216082978
+    },
+    {
+        "Feature": "OnlineSecurity_Yes",
+        "MutualInformation": 0.015354200776330096
+    },
+    {
+        "Feature": "PaperlessBilling_Yes",
+        "MutualInformation": 0.014864088879910753
+    },
+    {
+        "Feature": "Dependents_No",
+        "MutualInformation": 0.014768747598160381
+    },
+    {
+        "Feature": "Partner_Yes",
+        "MutualInformation": 0.013326357893614915
+    },
+    {
+        "Feature": "Dependents_Yes",
+        "MutualInformation": 0.013138215456277136
+    },
+    {
+        "Feature": "StreamingMovies_No",
+        "MutualInformation": 0.013037376838131998
+    },
+    {
+        "Feature": "SeniorCitizen",
+        "MutualInformation": 0.008312371946817665
+    },
+    {
+        "Feature": "PaymentMethod_Mailed check",
+        "MutualInformation": 0.008027338884929902
+    },
+    {
+        "Feature": "PaymentMethod_Bank transfer (automatic)",
+        "MutualInformation": 0.007864891926403716
+    },
+    {
+        "Feature": "InternetService_DSL",
+        "MutualInformation": 0.007286554357228026
+    },
+    {
+        "Feature": "StreamingTV_No",
+        "MutualInformation": 0.006550831679998037
+    },
+    {
+        "Feature": "MultipleLines_Yes",
+        "MutualInformation": 0.006273635865677196
+    },
+    {
+        "Feature": "StreamingTV_Yes",
+        "MutualInformation": 0.0060905553111270105
+    },
+    {
+        "Feature": "PaymentMethod_Credit card (automatic)",
+        "MutualInformation": 0.006067063850864196
+    },
+    {
+        "Feature": "MultipleLines_No",
+        "MutualInformation": 0.0
+    },
+    {
+        "Feature": "PhoneService_Yes",
+        "MutualInformation": 0.0
+    },
+    {
+        "Feature": "PhoneService_No",
+        "MutualInformation": 0.0
+    },
+    {
+        "Feature": "gender_Male",
+        "MutualInformation": 0.0
+    },
+    {
+        "Feature": "gender_Female",
+        "MutualInformation": 0.0
+    },
+    {
+        "Feature": "MultipleLines_No phone service",
+        "MutualInformation": 0.0
+    },
+    {
+        "Feature": "OnlineBackup_Yes",
+        "MutualInformation": 0.0
+    },
+    {
+        "Feature": "StreamingMovies_Yes",
+        "MutualInformation": 0.0
+    }
+]
