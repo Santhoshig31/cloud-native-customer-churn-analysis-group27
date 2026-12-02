@@ -41,7 +41,7 @@ def run_correlation_analysis(df):
         pearson = pd.DataFrame()
 
     categorical_cols = df.select_dtypes(
-        include=["object", "str", "category", "bool"]
+        include=["object", "category", "bool"]
     ).columns.tolist()
     categorical_cols = [c for c in categorical_cols if c != "customerID"]
     cramers = pd.DataFrame(index=categorical_cols, columns=categorical_cols, dtype=float)

@@ -17,7 +17,7 @@ def run_univariate_analysis(df):
     for col in categorical:
         plt.figure(figsize=(8, 5))
         order = df[col].astype(str).value_counts().index
-        sns.countplot(data=df, x=col, order=order)
+        sns.countplot(data=df, x=col, order=order, color=sns.color_palette()[0])
         plt.title(f"Distribution of {col}")
         plt.xlabel(col)
         plt.ylabel("Number of customers")
@@ -31,7 +31,7 @@ def run_univariate_analysis(df):
     numeric = [c for c in ["tenure", "MonthlyCharges", "TotalCharges"] if c in df.columns]
     for col in numeric:
         plt.figure(figsize=(8, 5))
-        sns.histplot(data=df, x=col, kde=True, bins=30)
+        sns.histplot(data=df, x=col, kde=True, bins=30, color=sns.color_palette()[0])
         plt.title(f"Distribution of {col}")
         plt.xlabel(col)
         plt.ylabel("Frequency")

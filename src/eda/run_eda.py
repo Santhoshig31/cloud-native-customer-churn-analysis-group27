@@ -1,5 +1,5 @@
 import json
-from .utils import load_cleaned_data, prepare_dataframe, REPORT_DIR, ensure_output_dirs
+from .utils import load_cleaned_data, prepare_dataframe, REPORT_DIR, PROCESSED_DIR, ensure_output_dirs
 from .univariate import run_univariate_analysis
 from .bivariate import run_bivariate_analysis
 from .correlation import run_correlation_analysis
@@ -20,10 +20,7 @@ def perform_eda(cleaned_df):
     correlations = run_correlation_analysis(df)
 
     binned_df = add_tenure_groups(df)
-    binned_df.to_csv(
-        __import__("pathlib").Path(__file__).resolve().parents[2]
-        / "data" / "processed" / "eda_binned_data.csv", index=False
-    )
+    binned_df.to_csv(PROCESSED_DIR / "eda_binned_data.csv", index=False)
 
     encoded_df = encode_features(binned_df)
     importance = calculate_mutual_information(df)

@@ -16,7 +16,7 @@ def encode_features(df):
 
     data = data.drop(columns=["customerID"], errors="ignore")
     categorical = data.select_dtypes(
-        include=["object", "str", "category", "bool"]
+        include=["object", "category", "bool"]
     ).columns.tolist()
     categorical = [c for c in categorical if c != "Churn"]
     encoded = __import__("pandas").get_dummies(

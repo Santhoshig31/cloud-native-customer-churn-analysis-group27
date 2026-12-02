@@ -38,7 +38,7 @@ def run_bivariate_analysis(df):
         if col not in df.columns or "Churn" not in df.columns:
             continue
         plt.figure(figsize=(8, 5))
-        sns.boxplot(data=df, x="Churn", y=col)
+        sns.boxplot(data=df, x="Churn", y=col, color=sns.color_palette()[0])
         plt.title(f"{col} by Churn status")
         plt.xlabel("Churn")
         plt.ylabel(col)
