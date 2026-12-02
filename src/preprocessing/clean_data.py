@@ -1,4 +1,3 @@
-
 import pandas as pd
 from pathlib import Path
 
@@ -18,6 +17,9 @@ def clean_data():
 
     # Step 1: Load original dataset
     df = pd.read_csv(RAW_PATH)
+
+    # Dynamically calculate original record count
+    original_records = len(df)
 
     print("\nOriginal Dataset Shape:", df.shape)
 
@@ -69,7 +71,7 @@ def clean_data():
     # Step 9: Display cleaning summary
     print("\n========== CLEANING SUMMARY ==========")
 
-    print("Original Records:", 7043)
+    print("Original Records:", original_records)
     print("Final Records:", len(df))
     print("Missing Values Handled:", missing_before)
     print("Remaining Missing Values:", missing_after)
