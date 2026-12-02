@@ -3,8 +3,10 @@ import os
 import sys
 import time
 from pathlib import Path
+from datetime import datetime
 
 from prefect import flow, task, get_run_logger
+from prefect.artifacts import create_markdown_artifact
 
 # Project root
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -26,8 +28,169 @@ def log_message(message, level="info"):
     getattr(file_logger, level)(message)
 
 
+def discover_generated_files():
+    """Find generated reports, charts and processed outputs."""
+
+    search_directories = [
+        PROJECT_ROOT / "outputs",
+        PROJECT_ROOT / "reports",
+        PROJECT_ROOT / "figures",
+        PROJECT_ROOT / "charts",
+        PROJECT_ROOT / "visualizations",
+        PROJECT_ROOT / "data" / "processed",
+    ]
+
+    image_extensions = {
+        ".png", ".jpg", ".jpeg", ".svg", ".webp"
+    }
+
+    report_files = []
+    chart_files = []
+    other_files = []
+    seen = set()
+
+    for directory in search_directories:
+        if not directory.exists():
+            continue
+
+        for file_path in directory.rglob("*"):
+            if not file_path.is_file():
+                continue
+
+            # Do not include logs or cache files
+            if any(
+                part in {
+                    "logs", "__pycache__", ".pytest_cache"
+                }
+                for part in file_path.parts
+            ):
+                continue
+
+            if file_path.suffix.lower() in {".log", ".pyc"}:
+                continue
+
+            relative_path = file_path.relative_to(
+                PROJECT_ROOT
+            ).as_posix()
+
+            if relative_path in seen:
+                continue
+
+            seen.add(relative_path)
+
+            if file_path.suffix.lower() in image_extensions:
+                chart_files.append(relative_path)
+
+            elif file_path.suffix.lower() in {
+                ".html", ".json", ".pdf", ".xlsx", ".csv",
+                ".txt", ".md"
+            }:
+                report_files.append(relative_path)
+
+            else:
+                other_files.append(relative_path)
+
+    return report_files, chart_files, other_files
+
+
+def publish_pipeline_artifact(
+    records_processed,
+    cleaned_records,
+    univariate_count,
+    bivariate_count,
+    duration,
+):
+    """Publish pipeline execution summary to Prefect Cloud."""
+
+    report_files, chart_files, other_files = (
+        discover_generated_files()
+    )
+
+    def format_files(files):
+        if not files:
+            return "- No matching generated files found"
+
+        return "\n".join(
+            f"- `{file}`" for file in files
+        )
+
+    total_charts = univariate_count + bivariate_count
+
+    markdown = f"""
+# Customer Churn DataOps Pipeline
+
+**Status:** SUCCESS
+
+**Execution time:** {datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S %Z")}
+
+## 1. Data Processing Summary
+
+| Metric | Result |
+|---|---:|
+| Records after cleaning | {cleaned_records} |
+| Records after normalization | {records_processed} |
+| Pipeline duration | {duration} seconds |
+
+## 2. EDA Summary
+
+| Visualization | Generated |
+|---|---:|
+| Univariate charts | {univariate_count} |
+| Bivariate charts | {bivariate_count} |
+| Total charts | {total_charts} |
+
+## 3. Generated Data Quality Reports
+
+{format_files(report_files)}
+
+## 4. Generated EDA Charts
+
+{format_files(chart_files)}
+
+## 5. Other Generated Files
+
+{format_files(other_files)}
+
+## 6. Pipeline Tasks
+
+- Data Cleaning: Completed
+- Data Normalization: Completed
+- Data Quality Report: Completed
+- Exploratory Data Analysis: Completed
+
+## 7. Output Information
+
+All listed paths are relative to the project root.
+
+The actual files remain in the project output directories.
+This artifact provides their names and locations.
+
+**Customer Churn DataOps Pipeline completed successfully.**
+"""
+
+    artifact_id = create_markdown_artifact(
+        key="customer-churn-dataops-summary",
+        markdown=markdown,
+        description=(
+            "Customer churn pipeline execution summary, "
+            "generated reports and EDA chart inventory"
+        ),
+    )
+
+    log_message(
+        f"Prefect artifact published successfully. ID: {artifact_id}"
+    )
+
+    return artifact_id
+
+
+# --------------------------------------------------
+# TASK 1: DATA CLEANING
+# --------------------------------------------------
+
 @task(name="Data Cleaning")
 def cleaning_task():
+
     start = time.time()
 
     try:
@@ -51,8 +214,13 @@ def cleaning_task():
         raise
 
 
+# --------------------------------------------------
+# TASK 2: DATA NORMALIZATION
+# --------------------------------------------------
+
 @task(name="Data Normalization")
 def normalization_task():
+
     start = time.time()
 
     try:
@@ -76,8 +244,13 @@ def normalization_task():
         raise
 
 
+# --------------------------------------------------
+# TASK 3: DATA QUALITY REPORT
+# --------------------------------------------------
+
 @task(name="Data Quality Report")
 def quality_report_task():
+
     start = time.time()
 
     try:
@@ -99,12 +272,20 @@ def quality_report_task():
         return report
 
     except Exception:
-        log_message("Data quality report generation failed", "exception")
+        log_message(
+            "Data quality report generation failed",
+            "exception"
+        )
         raise
 
 
+# --------------------------------------------------
+# TASK 4: EXPLORATORY DATA ANALYSIS
+# --------------------------------------------------
+
 @task(name="Exploratory Data Analysis")
 def eda_task():
+
     start = time.time()
 
     try:
@@ -134,6 +315,10 @@ def eda_task():
         raise
 
 
+# --------------------------------------------------
+# MAIN PREFECT FLOW
+# --------------------------------------------------
+
 @flow(
     name="Customer Churn DataOps Pipeline",
     log_prints=True
@@ -147,19 +332,43 @@ def customer_churn_dataops():
     log_message("========== PIPELINE STARTED ==========")
 
     try:
-        # Step 1: Clean raw dataset
-        cleaning_task()
 
-        # Step 2: Normalize numerical data
-        normalization_task()
+        # Step 1: Data cleaning
+        cleaned_records = cleaning_task()
 
-        # Step 3: Generate data quality report
+        # Step 2: Data normalization
+        normalized_records = normalization_task()
+
+        # Step 3: Data quality report
         quality_report_task()
 
-        # Step 4: Execute EDA
-        eda_task()
+        # Step 4: EDA
+        eda_summary = eda_task()
 
-        duration = round(time.time() - pipeline_start, 2)
+        duration = round(
+            time.time() - pipeline_start, 2
+        )
+
+        # Step 5: Publish Prefect Artifact
+        try:
+            publish_pipeline_artifact(
+                records_processed=normalized_records,
+                cleaned_records=cleaned_records,
+                univariate_count=eda_summary[
+                    "univariate_chart_count"
+                ],
+                bivariate_count=eda_summary[
+                    "bivariate_chart_count"
+                ],
+                duration=duration,
+            )
+
+        except Exception:
+            log_message(
+                "Pipeline completed, but Prefect artifact "
+                "publishing failed.",
+                "exception"
+            )
 
         log_message(
             f"========== PIPELINE COMPLETED SUCCESSFULLY "
@@ -167,16 +376,21 @@ def customer_churn_dataops():
         )
 
     except Exception:
-        log_message("========== PIPELINE FAILED ==========", "exception")
+        log_message(
+            "========== PIPELINE FAILED ==========",
+            "exception"
+        )
         raise
 
+
+# --------------------------------------------------
+# DEPLOYMENT
+# --------------------------------------------------
 
 if __name__ == "__main__":
 
     print("Starting Customer Churn DataOps deployment...")
 
-    # Create a Prefect deployment with a 2-minute schedule.
-    # Only one run can execute at a time.
     customer_churn_dataops.serve(
         name="customer-churn-dataops-deployment",
         interval=120,
