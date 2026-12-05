@@ -1,0 +1,94 @@
+{
+    "decision_tree_accuracy": 0.7913,
+    "decision_tree_top_feature": "Contract_Month-to-month",
+    "decision_tree_top_10": [
+        {
+            "Feature": "Contract_Month-to-month",
+            "Importance": 0.471
+        },
+        {
+            "Feature": "InternetService_Fiber optic",
+            "Importance": 0.1496
+        },
+        {
+            "Feature": "tenure",
+            "Importance": 0.1436
+        },
+        {
+            "Feature": "TotalCharges",
+            "Importance": 0.0573
+        },
+        {
+            "Feature": "MonthlyCharges",
+            "Importance": 0.0463
+        },
+        {
+            "Feature": "PaymentMethod_Electronic check",
+            "Importance": 0.0269
+        },
+        {
+            "Feature": "TechSupport_No",
+            "Importance": 0.0246
+        },
+        {
+            "Feature": "StreamingMovies_No",
+            "Importance": 0.0154
+        },
+        {
+            "Feature": "OnlineSecurity_No",
+            "Importance": 0.0125
+        },
+        {
+            "Feature": "Contract_One year",
+            "Importance": 0.0108
+        }
+    ],
+    "random_forest_accuracy": 0.8077,
+    "random_forest_top_feature": "tenure",
+    "random_forest_top_10": [
+        {
+            "Feature": "tenure",
+            "Importance": 0.1437
+        },
+        {
+            "Feature": "Contract_Month-to-month",
+            "Importance": 0.1194
+        },
+        {
+            "Feature": "TotalCharges",
+            "Importance": 0.112
+        },
+        {
+            "Feature": "OnlineSecurity_No",
+            "Importance": 0.066
+        },
+        {
+            "Feature": "MonthlyCharges",
+            "Importance": 0.0658
+        },
+        {
+            "Feature": "InternetService_Fiber optic",
+            "Importance": 0.0587
+        },
+        {
+            "Feature": "TechSupport_No",
+            "Importance": 0.0552
+        },
+        {
+            "Feature": "PaymentMethod_Electronic check",
+            "Importance": 0.044
+        },
+        {
+            "Feature": "Contract_Two year",
+            "Importance": 0.0395
+        },
+        {
+            "Feature": "InternetService_DSL",
+            "Importance": 0.0232
+        }
+    ],
+    "charts": {
+        "decision_tree": "C:\\Users\\Greeshma Kommineni\\Downloads\\API\\cloud-native-customer-churn-analysis-group27\\outputs\\visualizations\\dt_feature_importance.png",
+        "random_forest": "C:\\Users\\Greeshma Kommineni\\Downloads\\API\\cloud-native-customer-churn-analysis-group27\\outputs\\visualizations\\rf_feature_importance.png"
+    }
+}

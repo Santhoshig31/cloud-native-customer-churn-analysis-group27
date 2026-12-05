@@ -1,400 +1,244 @@
+"""
+pipeline.py -- Main Prefect 3 DataOps Pipeline (Group 27)
+=========================================================
+Orchestrates the end-to-end Telco Customer Churn pipeline:
+    1. Data Ingestion (load_data)
+    2. Raw Data Profiling (explore_data)
+    3. Data Cleaning & Imputation (clean_data)
+    4. Data Normalization (preprocess_data)
+    5. Automated Data Quality Report (data_quality_report)
+    6. Exploratory Data Analysis + MI/DT/RF Feature Importance (run_eda)
+    7. Prefect Cloud Markdown Artifact Publication
 
+Run once immediately:
+    python -m src.dataops.pipeline --once
+
+Serve on a 2-minute schedule (Assignment 1 Sub-Objective 1.5):
+    python -m src.dataops.pipeline
+"""
+
+import argparse
 import os
 import sys
 import time
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 
 from prefect import flow, task, get_run_logger
 from prefect.artifacts import create_markdown_artifact
 
-# Project root
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-
-# Make project modules importable
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.dataops.logging_config import configure_logging
+from src.ingestion import load_data as ingestion_mod
+from src.ingestion import explore_data as profiling_mod
+from src.preprocessing import clean_data as cleaning_mod
+from src.preprocessing import preprocess_data as normalization_mod
+from src.validation import data_quality_report as quality_mod
+from src.eda.utils import load_cleaned_data
+from src.eda.run_eda import perform_eda
 
 
-def log_message(message, level="info"):
-    """Write messages to Prefect logs and the local log file."""
-
+def log_message(message: str, level: str = "info") -> None:
+    """Write structured logs to both Prefect Cloud UI and local log file."""
     prefect_logger = get_run_logger()
     file_logger = configure_logging()
-
     getattr(prefect_logger, level)(message)
     getattr(file_logger, level)(message)
 
 
-def discover_generated_files():
-    """Find generated reports, charts and processed outputs."""
+# ------------------------------------------------------------------
+# PREFECT TASKS (Dual-mode wrappers with retries)
+# ------------------------------------------------------------------
 
-    search_directories = [
-        PROJECT_ROOT / "outputs",
-        PROJECT_ROOT / "reports",
-        PROJECT_ROOT / "figures",
-        PROJECT_ROOT / "charts",
-        PROJECT_ROOT / "visualizations",
-        PROJECT_ROOT / "data" / "processed",
-    ]
+@task(name="Data Ingestion", retries=2, retry_delay_seconds=5)
+def ingestion_task() -> dict:
+    start = time.time()
+    log_message("Task 1/6: Data Ingestion started")
+    result = ingestion_mod.run()
+    log_message(
+        f"Data Ingestion completed | rows={result['rows']} | cols={result['columns']} "
+        f"| duration={round(time.time() - start, 2)}s"
+    )
+    return result
 
-    image_extensions = {
-        ".png", ".jpg", ".jpeg", ".svg", ".webp"
-    }
 
-    report_files = []
-    chart_files = []
-    other_files = []
-    seen = set()
+@task(name="Raw Data Profiling", retries=1, retry_delay_seconds=5)
+def profiling_task() -> dict:
+    start = time.time()
+    log_message("Task 2/6: Raw Data Profiling (summary stats, dtypes, nulls) started")
+    result = profiling_mod.run()
+    log_message(
+        f"Raw Data Profiling completed | missing={result['total_missing_values']} "
+        f"| duplicates={result['duplicate_rows']} | duration={round(time.time() - start, 2)}s"
+    )
+    return result
 
-    for directory in search_directories:
-        if not directory.exists():
-            continue
 
-        for file_path in directory.rglob("*"):
-            if not file_path.is_file():
-                continue
+@task(name="Data Cleaning", retries=1, retry_delay_seconds=5)
+def cleaning_task() -> dict:
+    start = time.time()
+    log_message("Task 3/6: Data Cleaning & Imputation started")
+    result = cleaning_mod.run()
+    log_message(
+        f"Data Cleaning completed | records={result['records']} "
+        f"| remaining_nulls={result['missing_values_remaining']} "
+        f"| duration={round(time.time() - start, 2)}s"
+    )
+    return result
 
-            # Do not include logs or cache files
-            if any(
-                part in {
-                    "logs", "__pycache__", ".pytest_cache"
-                }
-                for part in file_path.parts
-            ):
-                continue
 
-            if file_path.suffix.lower() in {".log", ".pyc"}:
-                continue
+@task(name="Data Normalization", retries=1, retry_delay_seconds=5)
+def normalization_task() -> dict:
+    start = time.time()
+    log_message("Task 4/6: Data Normalization (MinMaxScaler) started")
+    result = normalization_mod.run()
+    log_message(
+        f"Data Normalization completed | records={result['records']} "
+        f"| duration={round(time.time() - start, 2)}s"
+    )
+    return result
 
-            relative_path = file_path.relative_to(
-                PROJECT_ROOT
-            ).as_posix()
 
-            if relative_path in seen:
-                continue
+@task(name="Data Quality Validation", retries=1, retry_delay_seconds=5)
+def quality_report_task() -> dict:
+    start = time.time()
+    log_message("Task 5/6: Data Quality Validation started")
+    report = quality_mod.run()
+    log_message(
+        f"Data Quality Validation completed | status={report['quality_status']} "
+        f"| duration={round(time.time() - start, 2)}s"
+    )
+    return report
 
-            seen.add(relative_path)
 
-            if file_path.suffix.lower() in image_extensions:
-                chart_files.append(relative_path)
-
-            elif file_path.suffix.lower() in {
-                ".html", ".json", ".pdf", ".xlsx", ".csv",
-                ".txt", ".md"
-            }:
-                report_files.append(relative_path)
-
-            else:
-                other_files.append(relative_path)
-
-    return report_files, chart_files, other_files
+@task(name="Exploratory Data Analysis", retries=1, retry_delay_seconds=5)
+def eda_task() -> dict:
+    start = time.time()
+    log_message("Task 6/6: Exploratory Data Analysis started")
+    cleaned_df = load_cleaned_data()
+    summary = perform_eda(cleaned_df)
+    tree = summary.get("tree_feature_importance", {})
+    log_message(
+        f"EDA completed | univariate={summary['univariate_chart_count']} "
+        f"| bivariate={summary['bivariate_chart_count']} "
+        f"| DT_acc={tree.get('decision_tree_accuracy')} "
+        f"| RF_acc={tree.get('random_forest_accuracy')} "
+        f"| duration={round(time.time() - start, 2)}s"
+    )
+    return summary
 
 
 def publish_pipeline_artifact(
-    records_processed,
-    cleaned_records,
-    univariate_count,
-    bivariate_count,
-    duration,
+    ingestion: dict,
+    cleaning: dict,
+    normalization: dict,
+    quality: dict,
+    eda: dict,
+    duration: float,
 ):
-    """Publish pipeline execution summary to Prefect Cloud."""
+    """Publish an executive Markdown summary artifact to Prefect Cloud."""
+    total_charts = eda["univariate_chart_count"] + eda["bivariate_chart_count"]
+    tree = eda.get("tree_feature_importance", {})
 
-    report_files, chart_files, other_files = (
-        discover_generated_files()
-    )
+    markdown = f"""# Customer Churn DataOps Pipeline — Group 27
 
-    def format_files(files):
-        if not files:
-            return "- No matching generated files found"
+**Status:** `{quality['quality_status']}`  
+**Execution Time:** {datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S %Z")}  
+**Total Duration:** {duration} seconds
 
-        return "\n".join(
-            f"- `{file}`" for file in files
-        )
+## Pipeline Metrics
 
-    total_charts = univariate_count + bivariate_count
-
-    markdown = f"""
-# Customer Churn DataOps Pipeline
-
-**Status:** SUCCESS
-
-**Execution time:** {datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S %Z")}
-
-## 1. Data Processing Summary
-
-| Metric | Result |
+| Stage | Result |
 |---|---:|
-| Records after cleaning | {cleaned_records} |
-| Records after normalization | {records_processed} |
-| Pipeline duration | {duration} seconds |
+| Raw Records Ingested | {ingestion['rows']} |
+| Records After Cleaning | {cleaning['records']} |
+| Remaining Missing Values | {cleaning['missing_values_remaining']} |
+| Records Normalized (`[0, 1]`) | {normalization['records']} |
+| Data Quality Status | **{quality['quality_status']}** |
+| Univariate Charts Generated | {eda['univariate_chart_count']} |
+| Bivariate Charts Generated | {eda['bivariate_chart_count']} |
+| Total Visualizations | {total_charts} |
+| Decision Tree Accuracy | {tree.get('decision_tree_accuracy', 'N/A')} (Top: `{tree.get('decision_tree_top_feature', 'N/A')}`) |
+| Random Forest Accuracy | {tree.get('random_forest_accuracy', 'N/A')} (Top: `{tree.get('random_forest_top_feature', 'N/A')}`) |
 
-## 2. EDA Summary
-
-| Visualization | Generated |
-|---|---:|
-| Univariate charts | {univariate_count} |
-| Bivariate charts | {bivariate_count} |
-| Total charts | {total_charts} |
-
-## 3. Generated Data Quality Reports
-
-{format_files(report_files)}
-
-## 4. Generated EDA Charts
-
-{format_files(chart_files)}
-
-## 5. Other Generated Files
-
-{format_files(other_files)}
-
-## 6. Pipeline Tasks
-
-- Data Cleaning: Completed
-- Data Normalization: Completed
-- Data Quality Report: Completed
-- Exploratory Data Analysis: Completed
-
-## 7. Output Information
-
-All listed paths are relative to the project root.
-
-The actual files remain in the project output directories.
-This artifact provides their names and locations.
-
-**Customer Churn DataOps Pipeline completed successfully.**
+## Key Output Artifacts
+- Cleaned Dataset: `data/processed/cleaned_data.csv`
+- Normalized Dataset: `data/processed/normalized_data.csv`
+- Quality Report: `outputs/reports/data_quality_report.json`
+- EDA Summary: `outputs/reports/eda_summary.json`
+- Tree Feature Importance: `outputs/reports/tree_feature_importance.json`
 """
-
     artifact_id = create_markdown_artifact(
         key="customer-churn-dataops-summary",
         markdown=markdown,
-        description=(
-            "Customer churn pipeline execution summary, "
-            "generated reports and EDA chart inventory"
-        ),
+        description="Group 27 Customer Churn DataOps execution summary and quality status",
     )
-
-    log_message(
-        f"Prefect artifact published successfully. ID: {artifact_id}"
-    )
-
+    log_message(f"Prefect Cloud artifact published | id={artifact_id}")
     return artifact_id
 
 
-# --------------------------------------------------
-# TASK 1: DATA CLEANING
-# --------------------------------------------------
-
-@task(name="Data Cleaning")
-def cleaning_task():
-
-    start = time.time()
-
-    try:
-        from src.preprocessing.clean_data import clean_data
-
-        log_message("Data cleaning started")
-
-        df = clean_data()
-
-        duration = round(time.time() - start, 2)
-
-        log_message(
-            f"Data cleaning completed. "
-            f"Records: {len(df)}. Duration: {duration} seconds"
-        )
-
-        return len(df)
-
-    except Exception:
-        log_message("Data cleaning failed", "exception")
-        raise
-
-
-# --------------------------------------------------
-# TASK 2: DATA NORMALIZATION
-# --------------------------------------------------
-
-@task(name="Data Normalization")
-def normalization_task():
-
-    start = time.time()
-
-    try:
-        from src.preprocessing.preprocess_data import preprocess_data
-
-        log_message("Data normalization started")
-
-        df = preprocess_data()
-
-        duration = round(time.time() - start, 2)
-
-        log_message(
-            f"Data normalization completed. "
-            f"Records: {len(df)}. Duration: {duration} seconds"
-        )
-
-        return len(df)
-
-    except Exception:
-        log_message("Data normalization failed", "exception")
-        raise
-
-
-# --------------------------------------------------
-# TASK 3: DATA QUALITY REPORT
-# --------------------------------------------------
-
-@task(name="Data Quality Report")
-def quality_report_task():
-
-    start = time.time()
-
-    try:
-        from src.validation.data_quality_report import (
-            generate_quality_report
-        )
-
-        log_message("Data quality report generation started")
-
-        report = generate_quality_report()
-
-        duration = round(time.time() - start, 2)
-
-        log_message(
-            f"Data quality report generated successfully. "
-            f"Duration: {duration} seconds"
-        )
-
-        return report
-
-    except Exception:
-        log_message(
-            "Data quality report generation failed",
-            "exception"
-        )
-        raise
-
-
-# --------------------------------------------------
-# TASK 4: EXPLORATORY DATA ANALYSIS
-# --------------------------------------------------
-
-@task(name="Exploratory Data Analysis")
-def eda_task():
-
-    start = time.time()
-
-    try:
-        from src.eda.utils import load_cleaned_data
-        from src.eda.run_eda import perform_eda
-
-        log_message("EDA started")
-
-        cleaned_df = load_cleaned_data()
-        summary = perform_eda(cleaned_df)
-
-        duration = round(time.time() - start, 2)
-
-        log_message(
-            f"EDA completed successfully. "
-            f"Univariate charts: "
-            f"{summary['univariate_chart_count']}. "
-            f"Bivariate charts: "
-            f"{summary['bivariate_chart_count']}. "
-            f"Duration: {duration} seconds"
-        )
-
-        return summary
-
-    except Exception:
-        log_message("EDA failed", "exception")
-        raise
-
-
-# --------------------------------------------------
+# ------------------------------------------------------------------
 # MAIN PREFECT FLOW
-# --------------------------------------------------
+# ------------------------------------------------------------------
 
-@flow(
-    name="Customer Churn DataOps Pipeline",
-    log_prints=True
-)
-def customer_churn_dataops():
-
+@flow(name="Customer Churn DataOps Pipeline", log_prints=True)
+def customer_churn_dataops() -> dict:
+    """End-to-end automated DataOps flow for Telco Customer Churn."""
     os.chdir(PROJECT_ROOT)
-
     pipeline_start = time.time()
+    log_message("========== CUSTOMER CHURN DATAOPS PIPELINE STARTED ==========")
 
-    log_message("========== PIPELINE STARTED ==========")
+    ingestion = ingestion_task()
+    profiling_task()
+    cleaning = cleaning_task()
+    normalization = normalization_task()
+    quality = quality_report_task()
+    eda = eda_task()
+
+    duration = round(time.time() - pipeline_start, 2)
 
     try:
-
-        # Step 1: Data cleaning
-        cleaned_records = cleaning_task()
-
-        # Step 2: Data normalization
-        normalized_records = normalization_task()
-
-        # Step 3: Data quality report
-        quality_report_task()
-
-        # Step 4: EDA
-        eda_summary = eda_task()
-
-        duration = round(
-            time.time() - pipeline_start, 2
+        publish_pipeline_artifact(
+            ingestion=ingestion,
+            cleaning=cleaning,
+            normalization=normalization,
+            quality=quality,
+            eda=eda,
+            duration=duration,
         )
-
-        # Step 5: Publish Prefect Artifact
-        try:
-            publish_pipeline_artifact(
-                records_processed=normalized_records,
-                cleaned_records=cleaned_records,
-                univariate_count=eda_summary[
-                    "univariate_chart_count"
-                ],
-                bivariate_count=eda_summary[
-                    "bivariate_chart_count"
-                ],
-                duration=duration,
-            )
-
-        except Exception:
-            log_message(
-                "Pipeline completed, but Prefect artifact "
-                "publishing failed.",
-                "exception"
-            )
-
-        log_message(
-            f"========== PIPELINE COMPLETED SUCCESSFULLY "
-            f"Duration: {duration} seconds =========="
-        )
-
     except Exception:
-        log_message(
-            "========== PIPELINE FAILED ==========",
-            "exception"
-        )
-        raise
+        log_message("Pipeline succeeded, but artifact publishing failed.", "exception")
 
+    log_message(f"========== PIPELINE COMPLETED SUCCESSFULLY ({duration}s) ==========")
+    return {
+        "status": quality["quality_status"],
+        "duration_seconds": duration,
+        "records_processed": normalization["records"],
+        "total_charts": eda["univariate_chart_count"] + eda["bivariate_chart_count"],
+    }
 
-# --------------------------------------------------
-# DEPLOYMENT
-# --------------------------------------------------
 
 if __name__ == "__main__":
-
-    print("Starting Customer Churn DataOps deployment...")
-
-    customer_churn_dataops.serve(
-        name="customer-churn-dataops-deployment",
-        interval=120,
-        limit=1,
-        pause_on_shutdown=False,
-        tags=["group27", "dataops", "customer-churn"]
+    parser = argparse.ArgumentParser(description="Customer Churn Prefect DataOps Pipeline")
+    parser.add_argument(
+        "--once",
+        action="store_true",
+        help="Execute the flow once immediately instead of starting the 2-minute scheduler.",
     )
+    args = parser.parse_args()
+
+    if args.once:
+        customer_churn_dataops()
+    else:
+        print("Starting Customer Churn DataOps Scheduler (runs every 120 seconds)...")
+        customer_churn_dataops.serve(
+            name="customer-churn-group27-deployment",
+            interval=120,
+            limit=1,
+            pause_on_shutdown=False,
+            tags=["group27", "dataops", "customer-churn"],
+            description="Scheduled every 2 minutes for AIMLCZG549:API Driven Assignment 1",
+        )

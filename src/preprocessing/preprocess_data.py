@@ -1,79 +1,92 @@
+"""
+preprocess_data.py -- Task 3: Data Normalization (Min-Max Scaling)
+==================================================================
+Rescales numeric features (tenure, MonthlyCharges, TotalCharges) into
+[0, 1] using MinMaxScaler and writes the result to
+data/processed/normalized_data.csv.
 
+Runnable standalone:
+    python -m src.preprocessing.preprocess_data
+"""
+
+import logging
+from pathlib import Path
 import pandas as pd
 from sklearn.preprocessing import MinMaxScaler
-from pathlib import Path
 
-# Input and output paths
-INPUT_PATH = Path(
-    "data/processed/cleaned_data.csv"
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s - %(message)s",
 )
+logger = logging.getLogger("preprocessing.preprocess_data")
 
-OUTPUT_PATH = Path(
-    "data/processed/normalized_data.csv"
-)
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+INPUT_PATH = PROJECT_ROOT / "data" / "processed" / "cleaned_data.csv"
+OUTPUT_PATH = PROJECT_ROOT / "data" / "processed" / "normalized_data.csv"
 
-# Numerical columns
-NUMERIC_COLUMNS = [
-    "tenure",
-    "MonthlyCharges",
-    "TotalCharges"
-]
+NUMERIC_COLUMNS = ["tenure", "MonthlyCharges", "TotalCharges"]
 
 
-def preprocess_data():
+def preprocess_data(
+    input_path: Path | str = INPUT_PATH,
+    output_path: Path | str = OUTPUT_PATH,
+) -> pd.DataFrame:
+    """Apply Min-Max normalization to numeric columns and save to CSV."""
+    logger.info("========== DATA NORMALIZATION STARTED ==========")
 
-    print("\n========== DATA PREPROCESSING STARTED ==========")
+    in_file = Path(input_path)
+    if not in_file.exists():
+        raise FileNotFoundError(
+            f"Cleaned dataset not found at {in_file}. Run clean_data first."
+        )
 
-    # Step 1: Load cleaned dataset
-    df = pd.read_csv(INPUT_PATH)
+    df = pd.read_csv(in_file)
+    missing_cols = [c for c in NUMERIC_COLUMNS if c not in df.columns]
+    if missing_cols:
+        raise ValueError(f"Missing expected numeric columns: {missing_cols}")
 
-    print("\nOriginal Dataset Shape:", df.shape)
-
-    # Step 2: Check numerical columns
-    print("\nNumerical Columns Before Scaling:")
-    print(df[NUMERIC_COLUMNS].describe())
-
-    # Step 3: Create a separate copy
     normalized_df = df.copy()
-
-    # Step 4: Apply Min-Max Scaling
     scaler = MinMaxScaler()
-
     normalized_df[NUMERIC_COLUMNS] = scaler.fit_transform(
         normalized_df[NUMERIC_COLUMNS]
     )
 
-    # Step 5: Verify normalized values
-    print("\nMinimum Values After Scaling:")
-    print(normalized_df[NUMERIC_COLUMNS].min())
+    for col in NUMERIC_COLUMNS:
+        logger.info(
+            "Normalized '%s' | raw=[%.2f, %.2f] -> scaled=[%.4f, %.4f]",
+            col,
+            df[col].min(),
+            df[col].max(),
+            normalized_df[col].min(),
+            normalized_df[col].max(),
+        )
 
-    print("\nMaximum Values After Scaling:")
-    print(normalized_df[NUMERIC_COLUMNS].max())
+    out_file = Path(output_path)
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    normalized_df.to_csv(out_file, index=False)
 
-    # Step 6: Save normalized dataset
-    OUTPUT_PATH.parent.mkdir(
-        parents=True,
-        exist_ok=True
+    logger.info(
+        "Normalization complete | records=%d | saved=%s",
+        len(normalized_df),
+        out_file,
     )
-
-    normalized_df.to_csv(
-        OUTPUT_PATH,
-        index=False
-    )
-
-    print("\n========== PREPROCESSING SUMMARY ==========")
-
-    print("Original Records:", len(df))
-    print("Normalized Records:", len(normalized_df))
-
-    print("\nNormalized Data Preview:")
-    print(normalized_df[NUMERIC_COLUMNS].head())
-
-    print("\nNormalized Dataset Saved Successfully!")
-    print("Output Location:", OUTPUT_PATH)
-
     return normalized_df
 
 
+def run() -> dict:
+    """Dual-mode entry point returning structured metrics for Prefect tasks."""
+    df = preprocess_data()
+    return {
+        "output_path": str(OUTPUT_PATH),
+        "records": int(len(df)),
+        "normalized_columns": NUMERIC_COLUMNS,
+        "scaled_ranges": {
+            col: [round(float(df[col].min()), 4), round(float(df[col].max()), 4)]
+            for col in NUMERIC_COLUMNS
+        },
+    }
+
+
 if __name__ == "__main__":
-    preprocess_data()
+    summary = run()
+    logger.info("Normalization task summary: %s", summary)

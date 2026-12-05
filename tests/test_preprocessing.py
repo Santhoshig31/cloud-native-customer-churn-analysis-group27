@@ -1,9 +1,11 @@
-
-import pandas as pd
+import json
 from pathlib import Path
+import pandas as pd
 
-CLEANED_PATH = Path("data/processed/cleaned_data.csv")
-NORMALIZED_PATH = Path("data/processed/normalized_data.csv")
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+CLEANED_PATH = PROJECT_ROOT / "data" / "processed" / "cleaned_data.csv"
+NORMALIZED_PATH = PROJECT_ROOT / "data" / "processed" / "normalized_data.csv"
+QUALITY_REPORT_PATH = PROJECT_ROOT / "outputs" / "reports" / "data_quality_report.json"
 
 
 def test_cleaned_file_exists():
@@ -31,9 +33,12 @@ def test_churn_values():
 
 def test_normalized_values():
     df = pd.read_csv(NORMALIZED_PATH)
+    for column in ["tenure", "MonthlyCharges", "TotalCharges"]:
+        assert df[column].min() >= 0.0
+        assert df[column].max() <= 1.0
 
-    columns = ["tenure", "MonthlyCharges", "TotalCharges"]
 
-    for column in columns:
-        assert df[column].min() >= 0
-        assert df[column].max() <= 1
+def test_quality_report_passed():
+    assert QUALITY_REPORT_PATH.exists()
+    report = json.loads(QUALITY_REPORT_PATH.read_text(encoding="utf-8"))
+    assert report["quality_status"] == "PASS"

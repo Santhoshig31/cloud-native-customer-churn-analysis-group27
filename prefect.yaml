@@ -1,0 +1,13 @@
+name: customer-churn-dataops-group27
+prefect-version: 3.0.0
+
+deployments:
+  - name: customer-churn-group27-deployment
+    tags: ["group27", "dataops", "customer-churn"]
+    description: "Cloud-native Telco Customer Churn DataOps pipeline (every 2 minutes)"
+    entrypoint: src/dataops/pipeline.py:customer_churn_dataops
+    parameters: {}
+    schedules:
+      - interval: 120.0
+        timezone: UTC
+        active: true

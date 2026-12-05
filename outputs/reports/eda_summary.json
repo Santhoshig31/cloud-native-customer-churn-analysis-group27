@@ -49,6 +49,12 @@
             "MutualInformation": 0.045172994890135376
         }
     ],
+    "tree_feature_importance": {
+        "decision_tree_accuracy": 0.7913,
+        "decision_tree_top_feature": "Contract_Month-to-month",
+        "random_forest_accuracy": 0.8077,
+        "random_forest_top_feature": "tenure"
+    },
     "outputs": {
         "univariate_charts": [
             "C:\\Users\\Greeshma Kommineni\\Downloads\\API\\cloud-native-customer-churn-analysis-group27\\outputs\\visualizations\\univariate_gender.png",
@@ -78,6 +84,7 @@
         "encoded_dataset": "data/processed/eda_encoded_data.csv",
         "binned_dataset": "data/processed/eda_binned_data.csv",
         "correlation_report": "outputs/reports/correlation_report.json",
-        "feature_importance_report": "outputs/reports/feature_importance.json"
+        "feature_importance_report": "outputs/reports/feature_importance.json",
+        "tree_feature_importance_report": "outputs/reports/tree_feature_importance.json"
     }
 }

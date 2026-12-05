@@ -1,4 +1,6 @@
+import pandas as pd
 from .utils import PROCESSED_DIR, ensure_output_dirs
+
 
 def encode_features(df):
     """
@@ -16,10 +18,10 @@ def encode_features(df):
 
     data = data.drop(columns=["customerID"], errors="ignore")
     categorical = data.select_dtypes(
-        include=["object", "category", "bool"]
+        include=["object", "string", "str", "category", "bool"]
     ).columns.tolist()
     categorical = [c for c in categorical if c != "Churn"]
-    encoded = __import__("pandas").get_dummies(
+    encoded = pd.get_dummies(
         data, columns=categorical, drop_first=False, dtype=int
     )
     encoded.to_csv(PROCESSED_DIR / "eda_encoded_data.csv", index=False)
