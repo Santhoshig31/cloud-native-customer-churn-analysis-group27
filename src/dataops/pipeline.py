@@ -265,7 +265,18 @@ def customer_churn_dataops():
 | **Decision Tree Accuracy** | {tree_importance['decision_tree_accuracy']} |
 | **Random Forest Accuracy** | {tree_importance['random_forest_accuracy']} |
 | **Total Pipeline Duration** | {total_duration}s |
+
+### Key Output Artifacts
+- **Cleaned Dataset:** `data/processed/cleaned_data.csv`
+- **Normalized Dataset:** `data/processed/normalized_data.csv`
+- **Binned Dataset:** `data/processed/eda_binned_data.csv`
+- **Encoded Dataset:** `data/processed/eda_encoded_data.csv`
+- **Quality Report:** `outputs/reports/data_quality_report.json`
+- **EDA Summary:** `outputs/reports/eda_summary.json`
+- **Chi-Square Report:** `outputs/reports/chi_square_report.json`
+- **Tree Feature Importance:** `outputs/reports/tree_feature_importance.json`
 """
+
     artifact_id = create_markdown_artifact(
         key="customer-churn-dataops-summary",
         markdown=markdown_summary,
