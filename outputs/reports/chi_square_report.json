@@ -1,0 +1,65 @@
+[
+    {
+        "feature": "Contract",
+        "chi2_statistic": 1184.5966,
+        "p_value": 0.0,
+        "degrees_of_freedom": 2,
+        "alpha": 0.05,
+        "significant": true,
+        "conclusion": "Reject H0 (statistically significant association with Churn)"
+    },
+    {
+        "feature": "InternetService",
+        "chi2_statistic": 732.3096,
+        "p_value": 0.0,
+        "degrees_of_freedom": 2,
+        "alpha": 0.05,
+        "significant": true,
+        "conclusion": "Reject H0 (statistically significant association with Churn)"
+    },
+    {
+        "feature": "PaymentMethod",
+        "chi2_statistic": 648.1423,
+        "p_value": 0.0,
+        "degrees_of_freedom": 3,
+        "alpha": 0.05,
+        "significant": true,
+        "conclusion": "Reject H0 (statistically significant association with Churn)"
+    },
+    {
+        "feature": "OnlineSecurity",
+        "chi2_statistic": 849.999,
+        "p_value": 0.0,
+        "degrees_of_freedom": 2,
+        "alpha": 0.05,
+        "significant": true,
+        "conclusion": "Reject H0 (statistically significant association with Churn)"
+    },
+    {
+        "feature": "TechSupport",
+        "chi2_statistic": 828.1971,
+        "p_value": 0.0,
+        "degrees_of_freedom": 2,
+        "alpha": 0.05,
+        "significant": true,
+        "conclusion": "Reject H0 (statistically significant association with Churn)"
+    },
+    {
+        "feature": "PaperlessBilling",
+        "chi2_statistic": 258.2776,
+        "p_value": 0.0,
+        "degrees_of_freedom": 1,
+        "alpha": 0.05,
+        "significant": true,
+        "conclusion": "Reject H0 (statistically significant association with Churn)"
+    },
+    {
+        "feature": "gender",
+        "chi2_statistic": 0.4841,
+        "p_value": 0.486579,
+        "degrees_of_freedom": 1,
+        "alpha": 0.05,
+        "significant": false,
+        "conclusion": "Fail to reject H0 (no significant association with Churn)"
+    }
+]
