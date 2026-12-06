@@ -44,14 +44,23 @@ def get_deployment_details(deployment_id: str | None = None) -> dict:
     }
 
 
-def get_recent_flow_runs(flow_id: str | None = None, limit: int = 5) -> list[dict]:
-    """Detail 3: Fetch recent scheduled Flow Runs."""
+def get_recent_flow_runs(flow_id: str | None = None, limit: int = 10) -> list[dict]:
+    """Fetch recent executed Flow Runs (excluding future pre-scheduled runs)."""
     settings.validate()
-    fid = flow_id or settings.PREFECT_FLOW_ID
     url = f"{settings.workspace_base_url}/flow_runs/filter"
-    payload = {"sort": "START_TIME_DESC", "limit": limit}
-    if fid:
-        payload["flow_runs"] = {"flow_id": {"any_": [fid]}}
+    payload = {
+        "sort": "START_TIME_DESC",
+        "limit": limit,
+        "flow_runs": {
+            "state": {
+                "type": {
+                    "any_": ["COMPLETED", "RUNNING", "FAILED", "CRASHED"]
+                }
+            }
+        },
+    }
+    if flow_id:
+        payload["flows"] = {"id": {"any_": [flow_id]}}
 
     resp = requests.post(url, headers=settings.auth_headers, json=payload, timeout=15)
     resp.raise_for_status()
