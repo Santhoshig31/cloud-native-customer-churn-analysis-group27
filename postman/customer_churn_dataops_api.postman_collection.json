@@ -1,0 +1,151 @@
+{
+  "info": {
+    "name": "Customer Churn DataOps API (Group 27)",
+    "description": "FastAPI endpoints monitoring Prefect Cloud flow/task runs, deployments, artifacts, and pipeline reports.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": ["{{base_url}}"],
+          "path": ["health"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Prefect Flow",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/prefect/flow",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "prefect", "flow"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Prefect Deployment",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/prefect/deployment",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "prefect", "deployment"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Recent Flow Runs",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/prefect/flow-runs?limit=10",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "prefect", "flow-runs"],
+          "query": [
+            {
+              "key": "limit",
+              "value": "10"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Recent Task Runs",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/prefect/task-runs?limit=10",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "prefect", "task-runs"],
+          "query": [
+            {
+              "key": "limit",
+              "value": "10"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Prefect Artifacts",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/prefect/artifacts?limit=5",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "prefect", "artifacts"],
+          "query": [
+            {
+              "key": "limit",
+              "value": "5"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Application Summary",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/prefect/application-summary",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "prefect", "application-summary"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Data Quality Report",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/reports/data-quality",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "reports", "data-quality"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get EDA Report",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/reports/eda",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "reports", "eda"]
+        }
+      },
+      "response": []
+    }
+  ]
+}
