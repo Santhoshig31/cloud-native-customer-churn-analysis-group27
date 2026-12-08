@@ -1,0 +1,108 @@
+{
+    "rows": 7043,
+    "columns": 21,
+    "unique_customer_ids": 7043,
+    "duplicate_rows": 0,
+    "total_missing_values": 11,
+    "missing_by_column": {
+        "TotalCharges": 11
+    },
+    "data_types": {
+        "customerID": "str",
+        "gender": "str",
+        "SeniorCitizen": "int64",
+        "Partner": "str",
+        "Dependents": "str",
+        "tenure": "int64",
+        "PhoneService": "str",
+        "MultipleLines": "str",
+        "InternetService": "str",
+        "OnlineSecurity": "str",
+        "OnlineBackup": "str",
+        "DeviceProtection": "str",
+        "TechSupport": "str",
+        "StreamingTV": "str",
+        "StreamingMovies": "str",
+        "Contract": "str",
+        "PaperlessBilling": "str",
+        "PaymentMethod": "str",
+        "MonthlyCharges": "float64",
+        "TotalCharges": "float64",
+        "Churn": "str"
+    },
+    "numeric_columns": [
+        "SeniorCitizen",
+        "tenure",
+        "MonthlyCharges",
+        "TotalCharges"
+    ],
+    "categorical_columns": [
+        "customerID",
+        "gender",
+        "Partner",
+        "Dependents",
+        "PhoneService",
+        "MultipleLines",
+        "InternetService",
+        "OnlineSecurity",
+        "OnlineBackup",
+        "DeviceProtection",
+        "TechSupport",
+        "StreamingTV",
+        "StreamingMovies",
+        "Contract",
+        "PaperlessBilling",
+        "PaymentMethod",
+        "Churn"
+    ],
+    "churn_distribution": {
+        "No": 5174,
+        "Yes": 1869
+    },
+    "churn_percentage": {
+        "No": 73.46,
+        "Yes": 26.54
+    },
+    "numeric_summary": {
+        "SeniorCitizen": {
+            "count": 7043.0,
+            "mean": 0.162,
+            "std": 0.369,
+            "min": 0.0,
+            "25%": 0.0,
+            "50%": 0.0,
+            "75%": 0.0,
+            "max": 1.0
+        },
+        "tenure": {
+            "count": 7043.0,
+            "mean": 32.371,
+            "std": 24.559,
+            "min": 0.0,
+            "25%": 9.0,
+            "50%": 29.0,
+            "75%": 55.0,
+            "max": 72.0
+        },
+        "MonthlyCharges": {
+            "count": 7043.0,
+            "mean": 64.762,
+            "std": 30.09,
+            "min": 18.25,
+            "25%": 35.5,
+            "50%": 70.35,
+            "75%": 89.85,
+            "max": 118.75
+        },
+        "TotalCharges": {
+            "count": 7032.0,
+            "mean": 2283.3,
+            "std": 2266.771,
+            "min": 18.8,
+            "25%": 401.45,
+            "50%": 1397.475,
+            "75%": 3794.738,
+            "max": 8684.8
+        }
+    }
+}
