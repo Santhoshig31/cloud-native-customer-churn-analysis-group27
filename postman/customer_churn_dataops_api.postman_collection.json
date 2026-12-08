@@ -140,9 +140,9 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{base_url}}/api/v1/reports/eda",
+          "raw": "{{base_url}}/api/v1/reports/eda-summary",
           "host": ["{{base_url}}"],
-          "path": ["api", "v1", "reports", "eda"]
+          "path": ["api", "v1", "reports", "eda-summary"]
         }
       },
       "response": []
