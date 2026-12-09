@@ -75,7 +75,8 @@ pip install -r requirements.txt
 Create or update the `.env` file in the project root with your Prefect Cloud workspace details:
 
 ```env
-PREFECT_API_URL=[https://api.prefect.cloud/api/accounts/](https://api.prefect.cloud/api/accounts/)<account_id>/workspaces/<workspace_id>
+PREFECT_ACCOUNT_ID=<your_prefect_account_id>
+PREFECT_WORKSPACE_ID=<your_prefect_workspace_id>
 PREFECT_API_KEY=<your_prefect_api_key>
 PREFECT_FLOW_ID=<your_flow_id>
 PREFECT_DEPLOYMENT_ID=<your_deployment_id>
