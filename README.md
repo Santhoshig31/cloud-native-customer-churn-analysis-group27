@@ -9,11 +9,11 @@ This repository contains an end-to-end cloud-native data science pipeline for te
 
 ## Project Highlights
 
-* **Dataset:** Kaggle Telco Customer Churn (`WA_Fn-UseC_-Telco-Customer-Churn.csv`, 7,043 customer records).
-* **Data Preprocessing & Quality Gate:** Detects and imputes 11 hidden blank `TotalCharges` entries (`tenure = 0`), normalizes numeric features (`tenure`, `MonthlyCharges`, `TotalCharges`), and validates outputs with an automated `PASS` quality report.
-* **Exploratory Data Analysis (EDA):** Univariate and bivariate visualizations, Pearson correlation, Cramér's V, Chi-Square tests, tenure binning, categorical encoding, and feature importance rankings (Mutual Information, Decision Tree, Random Forest). Key finding: **42.7% churn for month-to-month contracts vs. 2.8% for two-year contracts**.
-* **DataOps & Monitoring:** Orchestrated as a Prefect flow (`src/dataops/pipeline.py`) deployed via `prefect.yaml` on a **120-second (2-minute) schedule**, with centralized logging and a Prefect Cloud summary artifact.
-* **API Access & Testing:** FastAPI wrapper around Prefect Cloud REST APIs exposing flow, deployment, flow-run, task-run, artifact, and local report metadata, verified via Postman.
+- **Dataset:** Kaggle Telco Customer Churn (`WA_Fn-UseC_-Telco-Customer-Churn.csv`, 7,043 customer records).
+- **Data Preprocessing & Quality Gate:** Detects and imputes 11 hidden blank `TotalCharges` entries (`tenure = 0`), normalizes numeric features (`tenure`, `MonthlyCharges`, `TotalCharges`), and validates outputs with an automated `PASS` quality report.
+- **Exploratory Data Analysis (EDA):** Univariate and bivariate visualizations, Pearson correlation, Cramér's V, Chi-Square tests, tenure binning, categorical encoding, and feature importance rankings (Mutual Information, Decision Tree, Random Forest). Key finding: **42.7% churn for month-to-month contracts vs. 2.8% for two-year contracts**.
+- **DataOps & Monitoring:** Orchestrated as a Prefect flow (`src/dataops/pipeline.py`) deployed via `prefect.yaml` on a **120-second (2-minute) schedule**, with centralized logging and a Prefect Cloud summary artifact.
+- **API Access & Testing:** FastAPI wrapper around Prefect Cloud REST APIs exposing flow, deployment, flow-run, task-run, artifact, and local report metadata, verified via Postman.
 
 ---
 
@@ -47,6 +47,12 @@ cloud-native-customer-churn-analysis-group27/
 
 ---
 
+## System Architecture
+
+![System Architecture](docs/architecture_diagram.png)
+
+---
+
 ## Setup & Installation
 
 ### 1. Clone and Create a Virtual Environment
@@ -69,7 +75,7 @@ pip install -r requirements.txt
 Create or update the `.env` file in the project root with your Prefect Cloud workspace details:
 
 ```env
-PREFECT_API_URL=https://api.prefect.cloud/api/accounts/<account_id>/workspaces/<workspace_id>
+PREFECT_API_URL=[https://api.prefect.cloud/api/accounts/](https://api.prefect.cloud/api/accounts/)<account_id>/workspaces/<workspace_id>
 PREFECT_API_KEY=<your_prefect_api_key>
 PREFECT_FLOW_ID=<your_flow_id>
 PREFECT_DEPLOYMENT_ID=<your_deployment_id>
